@@ -1445,6 +1445,7 @@ from runtime_sdk import NodeContext
 
 def run(ctx: NodeContext):
     """TinySearch：GET https://api.search.tinyfish.ai/?query=，返回 results[{title, url, snippet, date}]。"""
+    import http.client
     import json
     import os
     import urllib.error
@@ -1506,7 +1507,7 @@ def run(ctx: NodeContext):
         return _fail(e)
     except urllib.error.URLError as e:
         return f"TinySearch 请求失败：{getattr(e, 'reason', e)}"
-    except (OSError, ValueError) as e:  # 读超时、返回的不是 JSON
+    except (OSError, ValueError, http.client.HTTPException) as e:  # 读超时、断流、不是 JSON
         return f"TinySearch 请求失败：{type(e).__name__}"
 
     out = []
@@ -1522,6 +1523,7 @@ def run(ctx: NodeContext):
     return "\\n\\n".join(out) or "没有结果"
 ''',
     '''
+    import http.client
     import json
     import os
     import urllib.error
@@ -1583,7 +1585,7 @@ def run(ctx: NodeContext):
         return _fail(e)
     except urllib.error.URLError as e:
         return f"TinySearch 请求失败：{getattr(e, 'reason', e)}"
-    except (OSError, ValueError) as e:  # 读超时、返回的不是 JSON
+    except (OSError, ValueError, http.client.HTTPException) as e:  # 读超时、断流、不是 JSON
         return f"TinySearch 请求失败：{type(e).__name__}"
 
     out = []
