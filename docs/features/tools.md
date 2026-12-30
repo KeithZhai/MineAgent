@@ -163,7 +163,8 @@ key 统一填在项目 `.env`。节点参数里的「API Key」只在**预览**�
   数据政策见 [Keenable 数据隐私](https://docs.keenable.ai/data-privacy)。
 - **TinySearch**：`TINYFISH_API_KEY` 必填，在 [TinyFish 控制台](https://agent.tinyfish.ai/api-keys) 创建。
   地区和语言都不填时按 US、英文搜索。请求会带一个固定的 `X-TF-Client-Name: MineAgent` 头，只标明来源应用，不含用户信息。
-- **Tavily / Serper.dev / WolframAlpha / TinySearch**：同样会记录各自的请求，请按各家隐私政策使用。
+  查询由 TinyFish 处理，数据政策见 [TinyFish 隐私政策](https://www.tinyfish.ai/privacy-policy)。
+- **Tavily / Serper.dev / WolframAlpha**：同样会记录各自的请求，请按各家隐私政策使用。
 - 在画布上保存 key 不会写进生成代码；不要把真实 `.env` 提交到 git。
 
 ## 14. 意图识别可以接 Jev（System One）

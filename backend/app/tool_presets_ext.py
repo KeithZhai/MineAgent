@@ -1437,7 +1437,7 @@ def run(ctx: NodeContext):
 _add(
     "tinyfish_search", "TinySearch 搜索",
     "TinySearch（TinyFish 面向智能体的网页搜索 API），返回标题、链接、摘要和日期。需要 TINYFISH_API_KEY。"
-    "地区和语言都不填时，TinySearch 默认按 US、英文搜索。",
+    "地区和语言都不填时，TinySearch 默认按 US、英文搜索。查询由 TinyFish 处理，数据政策见 tinyfish.ai/privacy-policy。",
     "query: str",
     '''
 from runtime_sdk import NodeContext
@@ -1474,7 +1474,7 @@ def run(ctx: NodeContext):
             hint = ""
         return f"TinySearch 返回 {e.code}：{msg or e.reason}{hint}"
 
-    q = (ctx.params.get("query") or ctx.text or "").strip()
+    q = (ctx.params.get("query") or ctx.text or "").strip()[:2000]  # 接口上限 2000 字
     try:
         n = int(ctx.params.get("max_results") or 5)
     except (TypeError, ValueError):
@@ -1506,6 +1506,8 @@ def run(ctx: NodeContext):
         return _fail(e)
     except urllib.error.URLError as e:
         return f"TinySearch 请求失败：{getattr(e, 'reason', e)}"
+    except (OSError, ValueError) as e:  # 读超时、返回的不是 JSON
+        return f"TinySearch 请求失败：{type(e).__name__}"
 
     out = []
     items = data.get("results") if isinstance(data, dict) else None
@@ -1549,7 +1551,7 @@ def run(ctx: NodeContext):
             hint = ""
         return f"TinySearch 返回 {e.code}：{msg or e.reason}{hint}"
 
-    q = (query or "").strip()
+    q = (query or "").strip()[:2000]  # 接口上限 2000 字
     try:
         n = int(__PARAM_MAX_RESULTS__ or 5)  # 由 codegen/native.py 换成画布上填的值
     except (TypeError, ValueError):
@@ -1581,6 +1583,8 @@ def run(ctx: NodeContext):
         return _fail(e)
     except urllib.error.URLError as e:
         return f"TinySearch 请求失败：{getattr(e, 'reason', e)}"
+    except (OSError, ValueError) as e:  # 读超时、返回的不是 JSON
+        return f"TinySearch 请求失败：{type(e).__name__}"
 
     out = []
     items = data.get("results") if isinstance(data, dict) else None

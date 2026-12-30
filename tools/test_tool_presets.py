@@ -290,12 +290,14 @@ def check_tinyfish() -> tuple[int, int]:
         urllib.request.urlopen = _mocked_get(seen)
         many = str(_run_preview("tinyfish_search", "x", {"query": "x", "max_results": 999}))
         bad = str(_run_preview("tinyfish_search", "x", {"query": "x", "max_results": "abc"}))
-        native = str(_run_native("tinyfish_search", {"max_results": 7, "language": "fr"}))
+        native = str(_run_native("tinyfish_search", {"max_results": 7, "language": "fr", "location": "GB"}))
         ok, total = _report("条数", [
             ("夹到上限 10", many.count("- 来源：") == 10),
             ("非数字退回 5", bad.count("- 来源：") == 5),
             ("native 用上画布条数", native.count("- 来源：") == 7),
-            ("native 带上 language", parse_qs(urlsplit(seen["url"]).query).get("language") == ["fr"]),
+            ("native 带上 language / location",
+             {k: v for k, v in parse_qs(urlsplit(seen["url"]).query).items() if k != "query"}
+             == {"language": ["fr"], "location": ["GB"]}),
         ], ok, total)
 
         # 3) 没 key、坏 key、空查询：只返回提示，一个请求都不发
@@ -307,11 +309,17 @@ def check_tinyfish() -> tuple[int, int]:
         bad_key = str(_run_preview("tinyfish_search", "x", {"query": "x", "api_key": "tf\r\nX: 1"}))
         os.environ["TINYFISH_API_KEY"] = "tf-test"
         empty = str(_run_preview("tinyfish_search", "   ", {}))
+        seen_long: dict = {}
+        urllib.request.urlopen = _mocked_get(seen_long)
+        _run_preview("tinyfish_search", "x", {"query": "字" * 2500})
+        long_q = parse_qs(urlsplit(seen_long["url"]).query)["query"][0]
+        urllib.request.urlopen = _mocked_get(seen)
         ok, total = _report("不发请求", [
             ("preview 无 key 提示", "需要 TINYFISH_API_KEY" in hint),
             ("native 无 key 提示", "需要 TINYFISH_API_KEY" in hint_native),
             ("坏 key 提示且不回显", "重新复制" in bad_key and "X: 1" not in bad_key),
             ("空查询提示", "需要查询内容" in empty),
+            ("超长查询截到 2000 字", len(long_q) == 2000),
             ("没有发出请求", not seen),
         ], ok, total)
 
